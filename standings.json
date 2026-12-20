@@ -1,0 +1,295 @@
+{
+  "afterGame" : 16,
+  "caption" : "Win 3 · Tie 1 · Loss 0 · −1 per red card (RC).  Ties: fewest red cards, then fewest goals against, then most goals for (GF counts at most 10 a game). Still tied: flip a coin and set the order.",
+  "complete" : false,
+  "knockout" : [
+    {
+      "away" : {
+        "name" : "Bear Creek",
+        "score" : 3,
+        "team" : {
+          "abbreviation" : "BC",
+          "logo" : "logos\/bear-creek.png",
+          "name" : "Bear Creek",
+          "primary" : "#143894",
+          "secondary" : "#ffffff",
+          "text" : "#ffffff"
+        },
+        "winner" : false
+      },
+      "home" : {
+        "name" : "Sierra",
+        "score" : 6,
+        "team" : {
+          "abbreviation" : "SIE",
+          "logo" : "logos\/sierra.png",
+          "name" : "Sierra",
+          "primary" : "#1a47cc",
+          "secondary" : "#929292",
+          "text" : "#ffffff"
+        },
+        "winner" : true
+      },
+      "isFinal" : false,
+      "status" : "FINAL",
+      "title" : "SEMIFINAL 1"
+    },
+    {
+      "away" : {
+        "name" : "Lathrop",
+        "score" : 10,
+        "team" : {
+          "abbreviation" : "LHS",
+          "logo" : "logos\/lathrop.png",
+          "name" : "Lathrop",
+          "primary" : "#141414",
+          "secondary" : "#f5c21a",
+          "text" : "#ffffff"
+        },
+        "winner" : true
+      },
+      "home" : {
+        "name" : "River Islands",
+        "score" : 1,
+        "team" : {
+          "abbreviation" : "RI",
+          "logo" : "logos\/river-islands.png",
+          "name" : "River Islands",
+          "primary" : "#0094bd",
+          "secondary" : "#ffffff",
+          "text" : "#ffffff"
+        },
+        "winner" : false
+      },
+      "isFinal" : false,
+      "status" : "FINAL",
+      "title" : "SEMIFINAL 2"
+    },
+    {
+      "away" : {
+        "name" : "River Islands",
+        "score" : 3,
+        "team" : {
+          "abbreviation" : "RI",
+          "logo" : "logos\/river-islands.png",
+          "name" : "River Islands",
+          "primary" : "#0094bd",
+          "secondary" : "#ffffff",
+          "text" : "#ffffff"
+        },
+        "winner" : false
+      },
+      "home" : {
+        "name" : "Bear Creek",
+        "score" : 4,
+        "team" : {
+          "abbreviation" : "BC",
+          "logo" : "logos\/bear-creek.png",
+          "name" : "Bear Creek",
+          "primary" : "#143894",
+          "secondary" : "#ffffff",
+          "text" : "#ffffff"
+        },
+        "winner" : true
+      },
+      "isFinal" : false,
+      "status" : "FINAL",
+      "title" : "3RD PLACE GAME"
+    },
+    {
+      "away" : {
+        "name" : "Lathrop",
+        "score" : 5,
+        "team" : {
+          "abbreviation" : "LHS",
+          "logo" : "logos\/lathrop.png",
+          "name" : "Lathrop",
+          "primary" : "#141414",
+          "secondary" : "#f5c21a",
+          "text" : "#ffffff"
+        },
+        "winner" : true
+      },
+      "home" : {
+        "name" : "Sierra",
+        "score" : 1,
+        "team" : {
+          "abbreviation" : "SIE",
+          "logo" : "logos\/sierra.png",
+          "name" : "Sierra",
+          "primary" : "#1a47cc",
+          "secondary" : "#929292",
+          "text" : "#ffffff"
+        },
+        "winner" : false
+      },
+      "isFinal" : true,
+      "status" : "FINAL",
+      "title" : "CHAMPIONSHIP GAME"
+    }
+  ],
+  "next" : {
+    "away" : "Tracy",
+    "home" : "Manteca"
+  },
+  "tables" : [
+    {
+      "group" : "A",
+      "rows" : [
+        {
+          "d" : 0,
+          "ga" : 9,
+          "gf" : 17,
+          "l" : 0,
+          "p" : 3,
+          "pts" : 9,
+          "rc" : 0,
+          "team" : {
+            "abbreviation" : "SIE",
+            "logo" : "logos\/sierra.png",
+            "name" : "Sierra",
+            "primary" : "#1a47cc",
+            "secondary" : "#929292",
+            "text" : "#ffffff"
+          },
+          "w" : 3
+        },
+        {
+          "d" : 1,
+          "ga" : 13,
+          "gf" : 12,
+          "l" : 1,
+          "p" : 3,
+          "pts" : 4,
+          "rc" : 0,
+          "team" : {
+            "abbreviation" : "RI",
+            "logo" : "logos\/river-islands.png",
+            "name" : "River Islands",
+            "primary" : "#0094bd",
+            "secondary" : "#ffffff",
+            "text" : "#ffffff"
+          },
+          "w" : 1
+        },
+        {
+          "d" : 1,
+          "ga" : 9,
+          "gf" : 9,
+          "l" : 1,
+          "p" : 3,
+          "pts" : 3,
+          "rc" : 1,
+          "team" : {
+            "abbreviation" : "EU",
+            "logo" : "logos\/east-union.png",
+            "name" : "East Union",
+            "primary" : "#c71a1f",
+            "secondary" : "#003399",
+            "text" : "#ffffff"
+          },
+          "w" : 1
+        },
+        {
+          "d" : 0,
+          "ga" : 9,
+          "gf" : 2,
+          "l" : 3,
+          "p" : 3,
+          "pts" : 0,
+          "rc" : 0,
+          "team" : {
+            "abbreviation" : "RIP",
+            "logo" : "logos\/ripon.png",
+            "name" : "Ripon",
+            "primary" : "#b80d1f",
+            "secondary" : "#ffffff",
+            "text" : "#ffffff"
+          },
+          "w" : 0
+        }
+      ],
+      "tie" : false
+    },
+    {
+      "group" : "B",
+      "rows" : [
+        {
+          "d" : 0,
+          "ga" : 13,
+          "gf" : 24,
+          "l" : 0,
+          "p" : 3,
+          "pts" : 9,
+          "rc" : 0,
+          "team" : {
+            "abbreviation" : "LHS",
+            "logo" : "logos\/lathrop.png",
+            "name" : "Lathrop",
+            "primary" : "#141414",
+            "secondary" : "#f5c21a",
+            "text" : "#ffffff"
+          },
+          "w" : 3
+        },
+        {
+          "d" : 0,
+          "ga" : 16,
+          "gf" : 20,
+          "l" : 1,
+          "p" : 3,
+          "pts" : 6,
+          "rc" : 0,
+          "team" : {
+            "abbreviation" : "BC",
+            "logo" : "logos\/bear-creek.png",
+            "name" : "Bear Creek",
+            "primary" : "#143894",
+            "secondary" : "#ffffff",
+            "text" : "#ffffff"
+          },
+          "w" : 2
+        },
+        {
+          "d" : 0,
+          "ga" : 16,
+          "gf" : 8,
+          "l" : 2,
+          "p" : 2,
+          "pts" : 0,
+          "rc" : 0,
+          "team" : {
+            "abbreviation" : "TRA",
+            "logo" : "logos\/tracy.png",
+            "name" : "Tracy",
+            "primary" : "#1a7a33",
+            "secondary" : "#f5cc26",
+            "text" : "#ffffff"
+          },
+          "w" : 0
+        },
+        {
+          "d" : 0,
+          "ga" : 18,
+          "gf" : 9,
+          "l" : 2,
+          "p" : 2,
+          "pts" : 0,
+          "rc" : 0,
+          "team" : {
+            "abbreviation" : "MAN",
+            "logo" : "logos\/manteca.png",
+            "name" : "Manteca",
+            "primary" : "#006638",
+            "secondary" : "#ffffff",
+            "text" : "#ffffff"
+          },
+          "w" : 0
+        }
+      ],
+      "tie" : false
+    }
+  ],
+  "tournament" : "2nd Annual Futsal Tournament",
+  "updated" : "8:13 AM"
+}
