@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<title>Standings</title>
+<style>
+  :root {
+    --yellow: #ffd60a;
+    --u: min(1vh, 0.5625vw);   /* one hundredth of a 16:9 stage that fits the screen */
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #000; color: #fff; }
+  body {
+    /* Condensed lettering like the scoreboard: Arial Narrow on Macs and Windows, Android's
+       condensed sans, and on iPhones the system font squeezed with font-stretch. */
+    font-family: "Arial Narrow", "sans-serif-condensed", "Roboto Condensed", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    font-weight: 800;
+    line-height: 1.15;
+    font-stretch: condensed;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  .stage {
+    display: flex; flex-direction: column; gap: calc(var(--u) * 2);
+    padding: calc(var(--u) * 2.5) calc(var(--u) * 4.4);
+    width: calc(var(--u) * 177.8); min-height: 100vh; margin: 0 auto;
+  }
+  .title {
+    color: var(--yellow); text-align: center; text-transform: uppercase;
+    font-size: calc(var(--u) * 6.5); letter-spacing: calc(var(--u) * 0.4);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .brackets { display: flex; gap: calc(var(--u) * 4.4); align-items: flex-start; }
+  .table { flex: 1; min-width: 0; background: rgba(255,255,255,0.04); border-radius: calc(var(--u) * 1.5); overflow: hidden; }
+  .bar {
+    display: flex; justify-content: space-between; align-items: center;
+    background: var(--yellow); color: #000; height: calc(var(--u) * 6.5); padding: 0 calc(var(--u) * 2);
+  }
+  .bar .name { font-size: calc(var(--u) * 5); }
+  .bar .tie { font-size: calc(var(--u) * 3); font-weight: 700; opacity: 0.75; }
+  .row { display: flex; align-items: center; height: calc(var(--u) * 8.2); border-top: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.03); }
+  .row.top { background: rgba(255,255,255,0.09); }
+  .row.head { height: calc(var(--u) * 4.5); border-top: 0; background: none; }
+  .row.head .cell { font-size: calc(var(--u) * 3); font-weight: 700; color: rgba(255,255,255,0.6); }
+  .who { flex: 1; min-width: 0; display: flex; align-items: center; gap: calc(var(--u) * 1.4); padding-left: calc(var(--u) * 1.2); }
+  .rank { width: calc(var(--u) * 3.7); text-align: center; font-size: calc(var(--u) * 4.1); font-weight: 700; color: rgba(255,255,255,0.55); }
+  .team { font-size: calc(var(--u) * 4.1); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cell { width: calc(var(--u) * 5.6); text-align: center; font-size: calc(var(--u) * 4.75); font-weight: 600; }
+  .cell.pts { width: calc(var(--u) * 7.5); color: var(--yellow); font-weight: 900; }
+  .badge { flex: none; width: calc(var(--u) * 6.5); height: calc(var(--u) * 6.5); display: flex; align-items: center; justify-content: center; }
+  .badge img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .badge .disc {
+    width: 100%; height: 100%; border-radius: 50%; border: calc(var(--u) * 0.33) solid;
+    display: flex; align-items: center; justify-content: center;
+    font-family: ui-rounded, "SF Pro Rounded", -apple-system, sans-serif; font-weight: 900;
+    font-size: calc(var(--u) * 2.1); overflow: hidden;
+  }
+  .knockout { display: flex; gap: calc(var(--u) * 2.1); height: calc(var(--u) * 19); }
+  .card {
+    flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: calc(var(--u) * 0.6);
+    padding: calc(var(--u) * 1.2); border-radius: calc(var(--u) * 1.5);
+    background: rgba(255,255,255,0.07); border: calc(var(--u) * 0.3) solid rgba(255,255,255,0.15);
+  }
+  .card.final { border-color: rgba(255,214,10,0.8); }
+  .card .stage-name, .card .line, .card .status { line-height: 1.1; }
+  .card .stage-name { color: var(--yellow); text-align: center; font-size: calc(var(--u) * 3); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card .line { display: flex; justify-content: space-between; gap: calc(var(--u) * 1); font-size: calc(var(--u) * 4); font-weight: 600; text-transform: uppercase; }
+  .card .line .n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card .line.pending .n { color: rgba(255,255,255,0.5); }
+  .card .line.win { font-weight: 900; }
+  .card .line .s { font-weight: 900; white-space: nowrap; }
+  .card .line.win .s { color: var(--yellow); }
+  .card .status { text-align: center; font-size: calc(var(--u) * 2.6); font-weight: 600; color: rgba(255,255,255,0.5); }
+  .strip { display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 3); min-height: calc(var(--u) * 7); }
+  .pill { background: var(--yellow); color: #000; border-radius: 999px; padding: calc(var(--u) * 0.6) calc(var(--u) * 2.5); font-size: calc(var(--u) * 4.5); white-space: nowrap; }
+  .pill.now { background: #fff; }
+  .match { font-size: calc(var(--u) * 6); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .starts {
+    display: flex; align-items: center; gap: calc(var(--u) * 1.5); white-space: nowrap;
+    border: calc(var(--u) * 0.4) solid rgba(255,214,10,0.8); border-radius: calc(var(--u) * 1.5);
+    padding: calc(var(--u) * 0.4) calc(var(--u) * 2.5);
+  }
+  .starts .label { font-size: calc(var(--u) * 3.5); font-weight: 700; color: rgba(255,255,255,0.75); letter-spacing: calc(var(--u) * 0.3); }
+  .starts .time { font-size: calc(var(--u) * 7); font-weight: 900; color: var(--yellow); }
+  .strips { display: flex; flex-direction: column; gap: calc(var(--u) * 1); }
+  /* Now playing and Next together: side by side and a little smaller, so a TV still fits it all. */
+  .strips.both { flex-direction: row; justify-content: center; gap: calc(var(--u) * 6); }
+  .strips.both .strip { min-width: 0; gap: calc(var(--u) * 2); }
+  .strips.both .pill { font-size: calc(var(--u) * 3.6); }
+  .strips.both .match { font-size: calc(var(--u) * 4.8); }
+  .strips.both .starts .label { font-size: calc(var(--u) * 2.8); }
+  .strips.both .starts .time { font-size: calc(var(--u) * 5); }
+  .caption { text-align: center; font-size: calc(var(--u) * 2.2); font-weight: 500; font-stretch: normal; color: rgba(255,255,255,0.5); }
+  .footer { text-align: center; font-size: calc(var(--u) * 2.4); font-weight: 600; font-stretch: normal; color: rgba(255,255,255,0.4); }
+  .loading { text-align: center; padding-top: 40vh; font-size: 24px; color: rgba(255,255,255,0.6); }
+
+  /* table.html, for the information-table monitor: standings in ¾ of the width, QR beside them. */
+  @media (min-width: 900px) {
+    body.table-mode { --u: min(1vh, 0.4219vw); }
+    .table-wrap { display: flex; align-items: center; min-height: 100vh; }
+    .table-wrap .stage { flex: none; margin: 0; min-height: 0; }
+    .qr-side {
+      flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2vh; padding: 2vw 2vw 2vw 0;
+    }
+    .qr-side .panel { background: #fff; border-radius: 1.5vw; padding: 1vw; max-width: 100%; }
+    .qr-side img { display: block; max-width: 100%; max-height: 78vh; object-fit: contain; }
+    .qr-side .address { font-size: 2.2vh; font-weight: 700; color: rgba(255,255,255,0.6); text-align: center; overflow-wrap: anywhere; }
+  }
+
+  /* Phones and narrow windows: brackets stacked, the page scrolls. */
+  @media (max-width: 899px) {
+    :root { --u: 3.2px; }
+    .stage { width: 100%; min-height: 0; padding: 16px 12px 28px; gap: 14px; }
+    .title { white-space: normal; font-size: 24px; letter-spacing: 1px; }
+    .qr-side { display: none; }
+    .brackets { flex-direction: column; gap: 14px; }
+    .table { width: 100%; }
+    .bar { height: 36px; padding: 0 12px; }
+    .bar .name { font-size: 22px; }
+    .bar .tie { font-size: 12px; }
+    .row { height: 40px; }
+    .row.head { height: 24px; }
+    .row.head .cell { font-size: 12px; }
+    .rank { width: 18px; font-size: 15px; }
+    .team { font-size: 16px; }
+    .cell { width: 26px; font-size: 16px; }
+    .cell.pts { width: 34px; }
+    .badge { width: 30px; height: 30px; }
+    .badge .disc { font-size: 10px; border-width: 2px; }
+    .who { gap: 8px; padding-left: 8px; }
+    .knockout { display: grid; grid-template-columns: 1fr 1fr; height: auto; gap: 10px; }
+    .card { padding: 10px; gap: 4px; border-width: 1.5px; border-radius: 10px; }
+    .card .stage-name { font-size: 13px; }
+    .card .line { font-size: 16px; }
+    .card .status { font-size: 12px; }
+    .strip { flex-wrap: wrap; gap: 8px 12px; min-height: 0; }
+    .pill { font-size: 15px; padding: 4px 12px; }
+    .match { font-size: 20px; white-space: normal; text-align: center; }
+    .starts { padding: 4px 12px; border-width: 2px; border-radius: 10px; }
+    .starts .label { font-size: 12px; }
+    .starts .time { font-size: 22px; }
+    .strips, .strips.both { flex-direction: column; gap: 10px; }
+    .strips.both .pill { font-size: 15px; }
+    .strips.both .match { font-size: 20px; }
+    .strips.both .starts .label { font-size: 12px; }
+    .strips.both .starts .time { font-size: 22px; }
+    .caption { font-size: 12px; }
+    .footer { font-size: 12px; }
+  }
+  @media (max-width: 400px) {
+    .cell { width: 21px; font-size: 14px; }
+    .cell.pts { width: 28px; }
+  }
+  @media (max-width: 320px) {
+    .knockout { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div id="app"><div class="loading">Loading standings…</div></div>
+<script>
+"use strict";
+const COLUMNS = ["p", "w", "d", "l", "gf", "ga", "rc", "pts"];
+/* Opened as table.html: lay out for the information-table monitor with the QR code beside it. */
+const TABLE = /(^|\/)table\.html$/i.test(location.pathname);
+if (TABLE) document.body.classList.add("table-mode");
+let qrSide = null;
+let qrMissing = false;
+
+/* Built once, so the picture isn't reloaded at every refresh. Hidden if qr.png is missing. */
+function qrSidebar() {
+  if (qrSide) return qrSide;
+  qrSide = el("aside", "qr-side");
+  const panel = el("div", "panel");
+  const img = document.createElement("img");
+  img.src = "qr.png";
+  img.alt = "Scan for scores";
+  img.onerror = () => {
+    // No picture: drop the sidebar and give the standings the whole screen.
+    qrMissing = true;
+    qrSide = null;
+    document.body.classList.remove("table-mode");
+    if (lastText) render(JSON.parse(lastText));
+  };
+  panel.appendChild(img);
+  qrSide.appendChild(panel);
+  const address = (location.host + location.pathname).replace(/table\.html$/i, "").replace(/\/$/, "");
+  qrSide.appendChild(el("div", "address", address));
+  return qrSide;
+}
+
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined && text !== null) node.textContent = String(text);
+  return node;
+}
+
+function badge(team) {
+  const box = el("div", "badge");
+  if (!team) return box;
+  if (team.logo) {
+    const img = el("img");
+    img.src = team.logo;
+    img.alt = "";
+    box.appendChild(img);
+  } else {
+    const disc = el("div", "disc", team.abbreviation);
+    disc.style.background = team.primary;
+    disc.style.borderColor = team.secondary;
+    disc.style.color = team.text;
+    box.appendChild(disc);
+  }
+  return box;
+}
+
+function table(data) {
+  const box = el("div", "table");
+  const bar = el("div", "bar");
+  bar.appendChild(el("span", "name", "BRACKET " + data.group));
+  if (data.tie) bar.appendChild(el("span", "tie", "TIE — ORDER TO BE SET"));
+  box.appendChild(bar);
+
+  const head = el("div", "row head");
+  head.appendChild(el("div", "who"));
+  for (const c of COLUMNS) head.appendChild(el("div", "cell" + (c === "pts" ? " pts" : ""), c.toUpperCase()));
+  box.appendChild(head);
+
+  data.rows.forEach((row, i) => {
+    const line = el("div", "row" + (i < 2 ? " top" : ""));
+    const who = el("div", "who");
+    who.appendChild(el("span", "rank", i + 1));
+    who.appendChild(badge(row.team));
+    who.appendChild(el("span", "team", row.team.name));
+    line.appendChild(who);
+    for (const c of COLUMNS) line.appendChild(el("div", "cell" + (c === "pts" ? " pts" : ""), row[c]));
+    box.appendChild(line);
+  });
+  return box;
+}
+
+function knockoutCard(game) {
+  const card = el("div", "card" + (game.isFinal ? " final" : ""));
+  card.appendChild(el("div", "stage-name", game.title));
+  for (const side of [game.home, game.away]) {
+    const line = el("div", "line" + (side.winner ? " win" : "") + (side.team ? "" : " pending"));
+    line.appendChild(el("span", "n", side.name));
+    if (side.score !== undefined && side.score !== null) {
+      line.appendChild(el("span", "s", side.pk !== undefined && side.pk !== null ? side.score + " (" + side.pk + ")" : side.score));
+    }
+    card.appendChild(line);
+  }
+  card.appendChild(el("div", "status", game.status));
+  return card;
+}
+
+function strip(label, pillClass, home, away, time) {
+  const box = el("div", "strip");
+  box.appendChild(el("span", "pill " + pillClass, label));
+  box.appendChild(el("span", "match", home + " vs " + away));
+  if (time) {
+    const starts = el("span", "starts");
+    starts.appendChild(el("span", "label", "STARTS AT"));
+    starts.appendChild(el("span", "time", time));
+    box.appendChild(starts);
+  }
+  return box;
+}
+
+function render(s) {
+  document.title = s.tournament + " — Standings";
+  const stage = el("div", "stage");
+  stage.appendChild(el("div", "title", s.tournament + " — Standings"));
+
+  const brackets = el("div", "brackets");
+  for (const t of s.tables) brackets.appendChild(table(t));
+  stage.appendChild(brackets);
+
+  const knockout = el("div", "knockout");
+  for (const g of s.knockout) knockout.appendChild(knockoutCard(g));
+  stage.appendChild(knockout);
+
+  const strips = el("div", "strips" + (s.nowPlaying && s.next ? " both" : ""));
+  if (s.nowPlaying) strips.appendChild(strip("NOW PLAYING", "now", s.nowPlaying.home, s.nowPlaying.away));
+  if (s.next) {
+    strips.appendChild(strip("NEXT", "", s.next.home, s.next.away, s.next.time));
+  } else if (!s.nowPlaying) {
+    const done = el("div", "strip");
+    done.appendChild(el("span", "match", "TOURNAMENT COMPLETE"));
+    strips.appendChild(done);
+  }
+  stage.appendChild(strips);
+
+  stage.appendChild(el("div", "caption", s.caption));
+  stage.appendChild(el("div", "footer", "Updated " + s.updated + (s.afterGame ? " · after Game " + s.afterGame : "") +
+    " · Please allow up to 10 minutes after game end for updates."));
+
+  const app = document.getElementById("app");
+  if (TABLE && !qrMissing) {
+    const wrap = el("div", "table-wrap");
+    wrap.appendChild(stage);
+    wrap.appendChild(qrSidebar());
+    app.replaceChildren(wrap);
+  } else {
+    app.replaceChildren(stage);
+  }
+  fitText();
+}
+
+/* Like the scoreboard, shrink a long name (down to half size) before cutting it off. */
+function fitText() {
+  for (const node of document.querySelectorAll(".team, .card .n, .match, .title")) {
+    node.style.fontSize = "";
+    const full = parseFloat(getComputedStyle(node).fontSize);
+    let size = full;
+    while (node.scrollWidth > node.clientWidth + 1 && size > full * 0.5) {
+      size -= full * 0.05;
+      node.style.fontSize = size + "px";
+    }
+  }
+}
+window.addEventListener("resize", fitText);
+
+let lastText = null;
+/* table.html: bring the QR back once it loads again, and pick up a new QR picture.
+   While it's missing, check at every refresh; otherwise about every five minutes. */
+let qrTag = null;
+let qrChecks = 0;
+async function checkQR() {
+  if (!TABLE) return;
+  if (!qrMissing && qrChecks++ % 10 !== 0) return;
+  try {
+    const response = await fetch("qr.png?t=" + Date.now(), { method: "HEAD", cache: "no-store" });
+    if (!response.ok) return;
+    const tag = response.headers.get("ETag") || response.headers.get("Last-Modified") || "";
+    if (qrMissing) {
+      qrMissing = false;
+      qrTag = tag;
+      document.body.classList.add("table-mode");
+      if (lastText) render(JSON.parse(lastText));
+    } else if (qrTag === null) {
+      qrTag = tag;
+    } else if (tag && tag !== qrTag) {
+      qrTag = tag;
+      const img = qrSide && qrSide.querySelector("img");
+      if (img) img.src = "qr.png?v=" + Date.now();
+    }
+  } catch (e) {
+    // Try again next time.
+  }
+}
+
+async function refresh() {
+  await loadStandings();
+  checkQR();
+}
+
+async function loadStandings() {
+  try {
+    const response = await fetch("standings.json?t=" + Date.now(), { cache: "no-store" });
+    if (!response.ok) return;
+    const text = await response.text();
+    if (text === lastText) return;
+    render(JSON.parse(text));
+    lastText = text;
+  } catch (e) {
+    // Keep showing what we have; try again next time.
+  }
+}
+
+refresh();
+setInterval(refresh, 30000);
+</script>
+</body>
+</html>

@@ -97,11 +97,26 @@
   .footer { text-align: center; font-size: calc(var(--u) * 2.4); font-weight: 600; font-stretch: normal; color: rgba(255,255,255,0.4); }
   .loading { text-align: center; padding-top: 40vh; font-size: 24px; color: rgba(255,255,255,0.6); }
 
+  /* table.html, for the information-table monitor: standings in ¾ of the width, QR beside them. */
+  @media (min-width: 900px) {
+    body.table-mode { --u: min(1vh, 0.4219vw); }
+    .table-wrap { display: flex; align-items: center; min-height: 100vh; }
+    .table-wrap .stage { flex: none; margin: 0; min-height: 0; }
+    .qr-side {
+      flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2vh; padding: 2vw 2vw 2vw 0;
+    }
+    .qr-side .panel { background: #fff; border-radius: 1.5vw; padding: 1vw; max-width: 100%; }
+    .qr-side img { display: block; max-width: 100%; max-height: 78vh; object-fit: contain; }
+    .qr-side .address { font-size: 2.2vh; font-weight: 700; color: rgba(255,255,255,0.6); text-align: center; overflow-wrap: anywhere; }
+  }
+
   /* Phones and narrow windows: brackets stacked, the page scrolls. */
   @media (max-width: 899px) {
     :root { --u: 3.2px; }
     .stage { width: 100%; min-height: 0; padding: 16px 12px 28px; gap: 14px; }
     .title { white-space: normal; font-size: 24px; letter-spacing: 1px; }
+    .qr-side { display: none; }
     .brackets { flex-direction: column; gap: 14px; }
     .table { width: 100%; }
     .bar { height: 36px; padding: 0 12px; }
@@ -150,6 +165,34 @@
 <script>
 "use strict";
 const COLUMNS = ["p", "w", "d", "l", "gf", "ga", "rc", "pts"];
+/* Opened as table.html: lay out for the information-table monitor with the QR code beside it. */
+const TABLE = /(^|\/)table\.html$/i.test(location.pathname);
+if (TABLE) document.body.classList.add("table-mode");
+let qrSide = null;
+let qrMissing = false;
+
+/* Built once, so the picture isn't reloaded at every refresh. Hidden if qr.png is missing. */
+function qrSidebar() {
+  if (qrSide) return qrSide;
+  qrSide = el("aside", "qr-side");
+  const panel = el("div", "panel");
+  const img = document.createElement("img");
+  img.src = "qr.png";
+  img.alt = "Scan for scores";
+  img.onerror = () => {
+    // No picture: drop the sidebar and give the standings the whole screen.
+    qrMissing = true;
+    qrSide = null;
+    document.body.classList.remove("table-mode");
+    if (lastText) render(JSON.parse(lastText));
+  };
+  panel.appendChild(img);
+  qrSide.appendChild(panel);
+  const address = (location.host + location.pathname).replace(/table\.html$/i, "").replace(/\/$/, "");
+  qrSide.appendChild(el("div", "address", address));
+  return qrSide;
+}
+
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -258,7 +301,14 @@ function render(s) {
     " · Please allow up to 10 minutes after game end for updates."));
 
   const app = document.getElementById("app");
-  app.replaceChildren(stage);
+  if (TABLE && !qrMissing) {
+    const wrap = el("div", "table-wrap");
+    wrap.appendChild(stage);
+    wrap.appendChild(qrSidebar());
+    app.replaceChildren(wrap);
+  } else {
+    app.replaceChildren(stage);
+  }
   fitText();
 }
 
@@ -277,7 +327,40 @@ function fitText() {
 window.addEventListener("resize", fitText);
 
 let lastText = null;
+/* table.html: bring the QR back once it loads again, and pick up a new QR picture.
+   While it's missing, check at every refresh; otherwise about every five minutes. */
+let qrTag = null;
+let qrChecks = 0;
+async function checkQR() {
+  if (!TABLE) return;
+  if (!qrMissing && qrChecks++ % 10 !== 0) return;
+  try {
+    const response = await fetch("qr.png?t=" + Date.now(), { method: "HEAD", cache: "no-store" });
+    if (!response.ok) return;
+    const tag = response.headers.get("ETag") || response.headers.get("Last-Modified") || "";
+    if (qrMissing) {
+      qrMissing = false;
+      qrTag = tag;
+      document.body.classList.add("table-mode");
+      if (lastText) render(JSON.parse(lastText));
+    } else if (qrTag === null) {
+      qrTag = tag;
+    } else if (tag && tag !== qrTag) {
+      qrTag = tag;
+      const img = qrSide && qrSide.querySelector("img");
+      if (img) img.src = "qr.png?v=" + Date.now();
+    }
+  } catch (e) {
+    // Try again next time.
+  }
+}
+
 async function refresh() {
+  await loadStandings();
+  checkQR();
+}
+
+async function loadStandings() {
   try {
     const response = await fetch("standings.json?t=" + Date.now(), { cache: "no-store" });
     if (!response.ok) return;
