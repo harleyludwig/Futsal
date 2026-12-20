@@ -254,7 +254,8 @@ function render(s) {
   stage.appendChild(strips);
 
   stage.appendChild(el("div", "caption", s.caption));
-  stage.appendChild(el("div", "footer", "Updated " + s.updated + (s.afterGame ? " · after Game " + s.afterGame : "")));
+  stage.appendChild(el("div", "footer", "Updated " + s.updated + (s.afterGame ? " · after Game " + s.afterGame : "") +
+    " · Please allow up to 10 minutes after game end for updates."));
 
   const app = document.getElementById("app");
   app.replaceChildren(stage);
