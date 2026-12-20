@@ -98,12 +98,34 @@
   .loading { text-align: center; padding-top: 40vh; font-size: 24px; color: rgba(255,255,255,0.6); }
 
   /* table.html, for the information-table monitor: standings in ¾ of the width, QR beside them. */
+  /* Seen from across the gym: the standings get 80% of the width and the full height, only
+     P W D L PTS are shown, and the rules line is left out (the phone page has it all). */
   @media (min-width: 900px) {
-    body.table-mode { --u: min(1vh, 0.4219vw); }
+    body.table-mode { --u: min(1vh, 0.5634vw); }   /* a 142-unit-wide stage fits 80vw */
     .table-wrap { display: flex; align-items: center; min-height: 100vh; }
-    .table-wrap .stage { flex: none; margin: 0; min-height: 0; }
+    .table-wrap .stage {
+      flex: none; margin: 0; min-height: 0; width: 80vw;
+      padding: calc(var(--u) * 1.6) calc(var(--u) * 2); gap: calc(var(--u) * 1.9);
+    }
+    .table-mode .brackets { gap: calc(var(--u) * 2.5); }
+    .table-mode .c-gf, .table-mode .c-ga, .table-mode .c-rc, .table-mode .caption { display: none; }
+    .table-mode .row { height: calc(var(--u) * 8.4); }
+    .table-mode .row.head { height: calc(var(--u) * 4.5); }
+    .table-mode .rank { font-size: calc(var(--u) * 4.4); }
+    .table-mode .team { font-size: calc(var(--u) * 4.65); }
+    .table-mode .cell { width: calc(var(--u) * 5.6); font-size: calc(var(--u) * 5.3); }
+    .table-mode .cell.pts { width: calc(var(--u) * 6.5); }
+    .table-mode .row.head .cell { font-size: calc(var(--u) * 2.8); }
+    .table-mode .footer { font-size: calc(var(--u) * 2); }
+    /* Now playing and Next together: one above the other, so neither name is cut off. */
+    .table-mode .strips.both { flex-direction: column; gap: calc(var(--u) * 0.8); }
+    .table-mode .strips.both .strip { min-height: calc(var(--u) * 6); }
+    .table-mode .strips.both .pill { font-size: calc(var(--u) * 4); }
+    .table-mode .strips.both .match { font-size: calc(var(--u) * 5.2); }
+    .table-mode .strips.both .starts .label { font-size: calc(var(--u) * 3); }
+    .table-mode .strips.both .starts .time { font-size: calc(var(--u) * 5.5); }
     .qr-side {
-      flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      flex: none; width: 20vw; display: flex; flex-direction: column; align-items: center; justify-content: center;
       gap: 2vh; padding: 2vw 2vw 2vw 0;
     }
     .qr-side .panel { background: #fff; border-radius: 1.5vw; padding: 1vw; max-width: 100%; }
@@ -225,7 +247,7 @@ function table(data) {
 
   const head = el("div", "row head");
   head.appendChild(el("div", "who"));
-  for (const c of COLUMNS) head.appendChild(el("div", "cell" + (c === "pts" ? " pts" : ""), c.toUpperCase()));
+  for (const c of COLUMNS) head.appendChild(el("div", "cell c-" + c + (c === "pts" ? " pts" : ""), c.toUpperCase()));
   box.appendChild(head);
 
   data.rows.forEach((row, i) => {
@@ -235,7 +257,7 @@ function table(data) {
     who.appendChild(badge(row.team));
     who.appendChild(el("span", "team", row.team.name));
     line.appendChild(who);
-    for (const c of COLUMNS) line.appendChild(el("div", "cell" + (c === "pts" ? " pts" : ""), row[c]));
+    for (const c of COLUMNS) line.appendChild(el("div", "cell c-" + c + (c === "pts" ? " pts" : ""), row[c]));
     box.appendChild(line);
   });
   return box;
@@ -306,7 +328,19 @@ function render(s) {
   } else {
     app.replaceChildren(stage);
   }
+  fitTable();
   fitText();
+}
+
+/* table.html on a monitor: if the standings are taller than the screen (5- or 6-team brackets,
+   both game lines), shrink everything evenly until they fit. Nobody can scroll a gym monitor. */
+function fitTable() {
+  document.body.style.removeProperty("--u");
+  if (!TABLE || qrMissing || innerWidth < 900) return;
+  const stage = document.querySelector(".table-wrap .stage");
+  if (!stage || stage.scrollHeight <= innerHeight) return;
+  const u = Math.min(innerHeight / 100, innerWidth * 0.005634);
+  document.body.style.setProperty("--u", (u * innerHeight / stage.scrollHeight * 0.99) + "px");
 }
 
 /* Like the scoreboard, shrink a long name (down to half size) before cutting it off. */
@@ -321,7 +355,7 @@ function fitText() {
     }
   }
 }
-window.addEventListener("resize", fitText);
+window.addEventListener("resize", () => { fitTable(); fitText(); });
 
 let lastText = null;
 /* table.html: bring the QR back once it loads again, and pick up a new QR picture.
