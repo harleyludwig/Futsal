@@ -6,7 +6,7 @@
     {
       "away" : {
         "name" : "Bear Creek",
-        "score" : 3,
+        "score" : 4,
         "team" : {
           "abbreviation" : "BC",
           "logo" : "logos\/bear-creek.png",
@@ -15,11 +15,11 @@
           "secondary" : "#ffffff",
           "text" : "#ffffff"
         },
-        "winner" : false
+        "winner" : true
       },
       "home" : {
         "name" : "Sierra",
-        "score" : 6,
+        "score" : 3,
         "team" : {
           "abbreviation" : "SIE",
           "logo" : "logos\/sierra.png",
@@ -28,7 +28,7 @@
           "secondary" : "#929292",
           "text" : "#ffffff"
         },
-        "winner" : true
+        "winner" : false
       },
       "isFinal" : false,
       "status" : "FINAL",
@@ -291,5 +291,5 @@
     }
   ],
   "tournament" : "2nd Annual Futsal Tournament",
-  "updated" : "9:15 AM"
+  "updated" : "9:26 AM"
 }
