@@ -99,7 +99,7 @@
     {
       "away" : {
         "name" : "Lathrop",
-        "score" : 5,
+        "score" : 11,
         "team" : {
           "abbreviation" : "LHS",
           "logo" : "logos\/lathrop.png",
@@ -291,5 +291,5 @@
     }
   ],
   "tournament" : "2nd Annual Futsal Tournament",
-  "updated" : "8:13 AM"
+  "updated" : "9:15 AM"
 }
